@@ -193,6 +193,12 @@ class BD_Pressure_Advance:
                                             self.handle_homing_move_begin)                                        
 
     def set_probe_mode(self):
+        # Optional stream integration: stop logging before the original driver
+        # changes probe mode or handles a sensor command. With no stream
+        # configured, existing behaviour is unchanged.
+        stream = getattr(self, "pressure_stream", None)
+        if stream is not None:
+            stream.finish()
         response = ""
         if "usb" == self.port:
             self.usb.write('e;'.encode())
@@ -218,6 +224,12 @@ class BD_Pressure_Advance:
         
     cmd_SET_BDPRESSURE_help = "cmd for BD_PRESSURE sensor,SET_BDPRESSURE NAME=xxx COMMAND=START/STOP/RESET_PROBE/READ VALUE=X"
     def cmd_SET_BDPRESSURE(self, gcmd):
+        # Optional stream integration: stop logging before the original driver
+        # changes probe mode or handles a sensor command. With no stream
+        # configured, existing behaviour is unchanged.
+        stream = getattr(self, "pressure_stream", None)
+        if stream is not None:
+            stream.finish()
         # Read requested value
         cmd = gcmd.get('COMMAND')
        # self.gcode.respond_info("Send %s to bdpressure:%s"%(cmd,self.bd_name))
